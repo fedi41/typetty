@@ -1,8 +1,13 @@
 use crossterm::event::{self, KeyCode};
 use color_eyre::Result;
 use ratatui::prelude::{Frame, Style, Span, Line};
+use ratatui::widgets::{Block};
 use tui_big_text::{BigText, PixelSize};
 use ratatui::{DefaultTerminal};
+use ratatui::layout::{Constraint};
+
+
+const string_view_width: usize = 30; // must be dividable by 2
 
 
 pub struct App {
@@ -43,18 +48,40 @@ impl App {
     }
 
     fn generate_target_string() -> String {
-        let target_string = String::from("target string test yeeaaahhh");
+        let mut target_string = String::from("target string");
+        target_string.push_str("test ");
+        target_string.push_str("test ");
+        target_string.push_str("test ");
+        target_string.push_str("test ");
+        target_string.push_str("test ");
+        target_string.push_str("test ");
+        target_string.push_str("test ");
+        target_string.push_str("test ");
+        target_string.push_str("test ");
+        target_string.push_str("test ");
         target_string // we dont need to return a pointer, we can give this variable to other parts
                       // of the programm, without leaving it here! :)
     }
 
 
     fn render(&self, frame: &mut Frame) {
-        let user_string = self.user_string.clone();
-        let target_string = self.target_string.clone();
+        let mut chars_user: Vec<char> = self.user_string.chars().collect();
+        let mut chars_target: Vec<char> = self.target_string.chars().collect();
 
-        let chars_user: Vec<char> = user_string.chars().collect();
-        let chars_target: Vec<char> = target_string.chars().collect();
+        let user_length = chars_user.len();
+
+        chars_target.drain(0..(if user_length < string_view_width / 2 { 0 } else { user_length - string_view_width / 2 }));
+        chars_user  .drain(0..(if user_length < string_view_width / 2 { 0 } else { user_length - string_view_width / 2 }));
+        
+        let target_length = chars_target.len();
+
+        if target_length > string_view_width {
+            chars_target.drain((string_view_width)..);
+        }
+
+
+        let user_length = chars_user.len();
+        let target_length = chars_target.len();
         
         let spans: Vec<Span> = chars_target 
             .iter()
@@ -72,13 +99,35 @@ impl App {
                 }
             })
             .collect();
+
         
-        let big_user_string = BigText::builder()
-            .pixel_size(PixelSize::Full)
-            .lines(vec![Line::from(spans)])
-            .left_aligned()
+        let string_block = Block::new();
+
+        let big_string = BigText::builder()
+            .pixel_size(PixelSize::Sextant)
+            .lines(vec![
+                Line::from(spans),
+                {
+                    let mut res = String::new();
+                    for i in 0..target_length {
+                        if i == user_length {
+                            res.push('-');
+                        } else {
+                            res.push(' ');
+                        }
+                    }
+                    res.into()
+                }
+            ])
+            .centered()
+            .block(string_block)
             .build();
 
-        frame.render_widget(big_user_string,   frame.area());
+        frame.render_widget(big_string, frame
+            .area()
+            //.centered(
+            //Constraint::Length(big_string.width()),
+            //Constraint::Length(10),)
+            );
     }
 }
