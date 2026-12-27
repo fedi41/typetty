@@ -105,9 +105,9 @@ impl<'a> App<'_> {
 
     fn open_typing_screen(&mut self) {
         self.current_screen = CurrentScreen::TypingScreen;
-        self.running_test = false;
-        self.user_string   = String::new();
-        self.target_string = String::new();
+        self.running_test   = false;
+        self.user_string    = String::new();
+        self.target_string  = String::new();
         self.continue_target_string();
     }
 
@@ -208,15 +208,24 @@ impl<'a> App<'_> {
             let spans: Vec<Span> = chars_target 
                 .iter()
                 .enumerate()
-                .map(|(i, c)| {
+                .map(|(i, mut c)| {
                     if chars_user.get(i) == Some(c) {
+                        if *c == ' ' {
+                            c = &'·';
+                        }
                         Span::styled(c.to_string(), Style::new().green())
                     } else if chars_user.get(i).is_none() 
                     {
+                        if *c == ' ' {
+                            c = &'·';
+                        }
                         Span::styled(c.to_string(), Style::new().white())
                     } 
                     else 
                     {
+                        if *c == ' ' {
+                            c = &'·';
+                        }
                         Span::styled(c.to_string(), Style::new().red())
                     }
                 })
@@ -235,10 +244,10 @@ impl<'a> App<'_> {
                 ])
                 .split(frame.area());
 
-            let string_block = Block::new().bold().borders(Borders::ALL);
+            let string_block = Block::new().bold();//.borders(Borders::ALL);
 
             let input_string = BigText::builder()
-                .pixel_size(PixelSize::Quadrant)
+                .pixel_size(PixelSize::Octant)
                 .lines(vec![
                     Line::from(spans),
                     {
@@ -266,10 +275,17 @@ impl<'a> App<'_> {
             //frame.render_widget((Instant::now() - self.start).as_secs().to_string(), frame.area());
         },
         CurrentScreen::ResultScreen => {
+
             frame.render_widget("result", frame.area())
         },
         CurrentScreen::MainScreen => {
-            frame.render_widget("main", frame.area())
+            let heading = BigText::builder()
+                .pixel_size(PixelSize::HalfHeight)
+                .lines(vec!["typetty".red().into()])
+                .centered()
+                .build();
+
+            frame.render_widget(heading, frame.area())
         },
         }
     }
