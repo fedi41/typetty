@@ -9,23 +9,27 @@ use color_eyre::Result;
 
 use tui_big_text::{BigText, PixelSize};
 
+use rand::seq::IndexedRandom;
 
-const string_view_width: usize = 30; // must be dividable by 2 
+
+const STRING_VIEW_WIDTH: usize = 30; // must be dividable by 2 
 const WORDS: &str = include_str!("../wordlist.txt"); // include all the words!
 
-pub struct App {
+pub struct App<'a> {
     pub user_string: String,
     pub target_string: String,
-    pub words: Vec<&str>,
+    pub words: Vec<&'a str>,
 }
 
-impl App {
+impl<'a> App<'_> {
     pub fn new() -> Self {
-        Self {
+        let mut instance = Self {
             user_string : String::new(),
-            target_string : App::generate_target_string(),
+            target_string : String::new(),
             words : WORDS.lines().collect(),
-        }
+        };
+        instance.continue_target_string();
+        instance
     }
 
     pub fn run(mut self, terminal: &mut DefaultTerminal) -> Result<()> {
@@ -47,15 +51,24 @@ impl App {
 
     fn enter_char(&mut self, c: char) {
         self.user_string.push(c);
+        self.continue_target_string();
     }
     fn delete_char(&mut self) {
         self.user_string.pop();
     }
 
-    fn generate_target_string() -> String {
-        let mut target_string = String::from("target string");
-        target_string // we dont need to return a pointer, we can give this variable to other parts
-                      // of the programm, without leaving it here! :)
+    fn continue_target_string(&mut self) {
+        let mut target_length = self.target_string.len();
+        let mut user_length   = self.user_string  .len();
+        while target_length - user_length < STRING_VIEW_WIDTH {
+            self.add_word(); 
+            target_length = self.target_string.len();
+        }
+    }
+
+    fn add_word(&mut self) {
+        self.target_string.push_str(self.words.choose(&mut rand::rng()).unwrap());
+        self.target_string.push(' ');
     }
 
 
@@ -65,13 +78,13 @@ impl App {
 
         let user_length = chars_user.len();
 
-        chars_target.drain(0..(if user_length < string_view_width / 2 { 0 } else { user_length - string_view_width / 2 }));
-        chars_user  .drain(0..(if user_length < string_view_width / 2 { 0 } else { user_length - string_view_width / 2 }));
+        chars_target.drain(0..(if user_length < STRING_VIEW_WIDTH / 2 { 0 } else { user_length - STRING_VIEW_WIDTH / 2 }));
+        chars_user  .drain(0..(if user_length < STRING_VIEW_WIDTH / 2 { 0 } else { user_length - STRING_VIEW_WIDTH / 2 }));
         
         let target_length = chars_target.len();
 
-        if target_length > string_view_width {
-            chars_target.drain((string_view_width)..);
+        if target_length > STRING_VIEW_WIDTH {
+            chars_target.drain((STRING_VIEW_WIDTH)..);
         }
 
 
