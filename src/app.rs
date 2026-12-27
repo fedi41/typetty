@@ -1,18 +1,22 @@
 use crossterm::event::{self, KeyCode};
-use color_eyre::Result;
+
+use ratatui::{DefaultTerminal};
 use ratatui::prelude::{Frame, Style, Span, Line};
 use ratatui::widgets::{Block};
-use tui_big_text::{BigText, PixelSize};
-use ratatui::{DefaultTerminal};
 use ratatui::layout::{Constraint};
 
+use color_eyre::Result;
 
-const string_view_width: usize = 30; // must be dividable by 2
+use tui_big_text::{BigText, PixelSize};
 
+
+const string_view_width: usize = 30; // must be dividable by 2 
+const WORDS: &str = include_str!("../wordlist.txt"); // include all the words!
 
 pub struct App {
     pub user_string: String,
     pub target_string: String,
+    pub words: Vec<&str>,
 }
 
 impl App {
@@ -20,6 +24,7 @@ impl App {
         Self {
             user_string : String::new(),
             target_string : App::generate_target_string(),
+            words : WORDS.lines().collect(),
         }
     }
 
@@ -49,16 +54,6 @@ impl App {
 
     fn generate_target_string() -> String {
         let mut target_string = String::from("target string");
-        target_string.push_str("test ");
-        target_string.push_str("test ");
-        target_string.push_str("test ");
-        target_string.push_str("test ");
-        target_string.push_str("test ");
-        target_string.push_str("test ");
-        target_string.push_str("test ");
-        target_string.push_str("test ");
-        target_string.push_str("test ");
-        target_string.push_str("test ");
         target_string // we dont need to return a pointer, we can give this variable to other parts
                       // of the programm, without leaving it here! :)
     }
